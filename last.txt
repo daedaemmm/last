@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第3章 - いつものメンツ</title>
+<style>
+  :root {
+    --bg-chat: #7494c0;
+    --header-bg: #242d3c;
+    --bubble-other: #ffffff;
+    --bubble-me: #8de055;
+    --text-dark: #1e242b;
+    --browser-bg: #f4f6f9;
+    --nav-bg: #18202c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: #11161d;
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .phone-shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 880px;
+    background: var(--bg-chat);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+
+  @media (min-width: 480px) {
+    .phone-shell {
+      height: 92vh;
+      border-radius: 28px;
+      border: 6px solid #2b3340;
+    }
+  }
+
+  /* ヘッダー */
+  .app-header {
+    background: var(--header-bg);
+    color: #fff;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 25;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .room-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .room-sub {
+    font-size: 11px;
+    color: #9fb0c7;
+    margin-top: 1px;
+  }
+
+  .hdr-btn {
+    background: rgba(255,255,255,0.12);
+    color: #dbe6f5;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 14px;
+    padding: 4px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* メインエリア */
+  .view-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tab-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .tab-panel.active {
+    display: flex;
+  }
+
+  /* トーク画面（常に明るい水色背景を維持） */
+  .chat-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-chat);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+
+  .time-divider {
+    align-self: center;
+    background: rgba(24, 34, 48, 0.48);
+    color: #eef4fc;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin: 8px 0 4px;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 88%;
+    animation: msgPop 0.22s ease-out;
+  }
+
+  @keyframes msgPop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.me {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+  }
+
+  .av-na { background: #f59e0b; }
+  .av-yu { background: #3b82f6; }
+  .av-ta { background: #10b981; }
+  .av-sh { background: #ec4899; }
+
+  .msg-content-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sender-name {
+    font-size: 11px;
+    color: #eef4fc;
+    margin-bottom: 3px;
+    margin-left: 2px;
+    font-weight: 600;
+  }
+
+  .bubble-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .msg-row.me .bubble-line {
+    flex-direction: row-reverse;
+  }
+
+  .bubble {
+    background: var(--bubble-other);
+    color: var(--text-dark);
+    padding: 9px 13px;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .msg-row.me .bubble {
+    background: var(--bubble-me);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 4px;
+  }
+
+  .msg-meta {
+    font-size: 10px;
+    color: #e2ecf7;
+    white-space: nowrap;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .url-card {
+    margin-top: 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #2b7de9;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #1e40af;
+    cursor: pointer;
+  }
+
+  .url-card.live-card {
+    border-left-color: #ef4444;
+    background: #fff5f5;
+  }
+
+  .url-card-domain {
+    font-size: 10px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  .url-card-title {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 2px;
+    line-height: 1.35;
+  }
+
+  .url-card-sub {
+    font-size: 11px;
+    color: #475569;
+    line-height: 1.35;
+  }
+
+  /* 入力中インジケーター（はると以外） */
+  .typing-indicator-row {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+
+  .typing-indicator-row.active {
+    display: flex;
+  }
+
+  .typing-bubble {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .typing-label {
+    font-size: 12px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #64748b;
+    border-radius: 50%;
+    display: inline-block;
+    animation: dotBounce 1.3s infinite ease-in-out;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.22s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.44s; }
+
+  @keyframes dotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* アクションドック */
+  .action-dock {
+    background: #f1f4f8;
+    border-top: 1px solid #d4dde8;
+    padding: 9px 12px 11px;
+    flex-shrink: 0;
+  }
+
+  .input-bar-mock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-field-mock {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .send-btn-mock {
+    background: #cbd5e1;
+    color: #ffffff;
+    border: none;
+    border-radius: 18px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .choice-btn {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .choice-btn:hover {
+    background: #e8f5e0;
+    border-color: #65b832;
+  }
+
+  .choice-send-icon {
+    color: #52a322;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  .prompt-action-btn {
+    width: 100%;
+    background: #2b7de9;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(43, 125, 233, 0.35);
+  }
+
+  .prompt-action-btn.red {
+    background: #dc2626;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+  }
+
+  /* ブラウザタブ（1章踏襲） */
+  .browser-panel {
+    background: var(--browser-bg);
+  }
+
+  .browser-bar {
+    background: #fff;
+    padding: 10px 12px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 6px 12px;
+  }
+
+  .search-input-wrap:focus-within {
+    border-color: #2b7de9;
+    background: #fff;
+  }
+
+  .search-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+  }
+
+  .search-go-btn {
+    background: #2b7de9;
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .browser-hint-bar {
+    background: #e0edff;
+    color: #1e40af;
+    font-size: 12px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #bfdbfe;
+  }
+
+  .browser-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .search-meta-count {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 10px;
+  }
+
+  .search-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .search-card.link-card {
+    cursor: pointer;
+  }
+
+  .search-card.link-card:hover {
+    border-color: #2b7de9;
+  }
+
+  .site-url {
+    font-size: 11px;
+    color: #475569;
+    margin-bottom: 3px;
+  }
+
+  .site-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a0dab;
+    margin-bottom: 5px;
+  }
+
+  .site-body {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #334155;
+  }
+
+  .share-to-chat-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hp-box {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .hp-header {
+    background: linear-gradient(135deg, #0f3d6e 0%, #1d63ab 100%);
+    color: #fff;
+    padding: 15px;
+  }
+
+  .hp-body {
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #334155;
+  }
+
+  .hp-section-h {
+    font-weight: 800;
+    color: #0f3d6e;
+    margin: 10px 0 3px;
+    border-left: 3px solid #1d63ab;
+    padding-left: 7px;
+  }
+
+  .secret-box {
+    background: #090d16;
+    color: #e2e8f0;
+    border: 1px solid #ef4444;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .secret-doc-item {
+    background: rgba(239, 68, 68, 0.08);
+    border-left: 3px solid #ef4444;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 9px;
+  }
+
+  .secret-doc-head {
+    font-weight: 800;
+    color: #fca5a5;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+
+  /* ==========================================
+     Googleマップ風マップタブ
+     ========================================== */
+  .map-panel {
+    background: #e8eaed;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gmap-search-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 10;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 9px 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #3c4043;
+  }
+
+  .gmap-status-pill {
+    font-size: 11px;
+    background: #e8f0fe;
+    color: #1967d2;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .gmap-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .gmap-pin {
+    cursor: pointer;
+  }
+
+  .gmap-pin.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .gmap-bottom-sheet {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 12px 15px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  .gmap-sheet-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #202124;
+  }
+
+  .gmap-sheet-sub {
+    font-size: 12px;
+    color: #5f6368;
+    margin-top: 2px;
+  }
+
+  /* ==========================================
+     一枚絵背景＋ラノベ風テキストボックス（タップ送り＋大きめ文字）
+     ========================================== */
+  .spot-scene-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #141b24;
+    overflow: hidden;
+  }
+
+  .spot-scene-overlay.active {
+    display: flex;
+  }
+
+  .spot-bg-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    display: none;
+  }
+
+  .spot-bg-image.has-img {
+    display: block;
+  }
+
+  .spot-bg-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .bg-day { background: linear-gradient(180deg, #5a95cf 0%, #c6dff5 62%, #8e9aa6 62%, #636f7c 100%); }
+  .bg-evening { background: linear-gradient(180deg, #b55938 0%, #e69864 62%, #5c4940 62%, #3b2d27 100%); }
+  .bg-night { background: linear-gradient(180deg, #0b1220 0%, #1e2d48 62%, #1a2436 62%, #0e1522 100%); }
+
+  .placeholder-filename-box {
+    background: rgba(15, 23, 42, 0.72);
+    color: #f8fafc;
+    border: 1px dashed rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .spot-top-bar {
+    position: relative;
+    z-index: 3;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .spot-place-pill {
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 8px;
+  }
+
+  .spot-back-map-btn {
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .vn-bottom-box {
+    position: relative;
+    z-index: 3;
+    background: rgba(8, 11, 18, 0.80);
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 14px 16px 18px;
+    color: #ffffff;
+  }
+
+  .vn-bottom-box.tap-ready {
+    cursor: pointer;
+  }
+
+  .vn-speaker-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #93c5fd;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  .vn-speaker-name.narration {
+    color: #cbd5e1;
+  }
+
+  .vn-dialogue-text {
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: #ffffff;
+    min-height: 76px;
+    word-break: break-word;
+  }
+
+  .vn-tap-hint {
+    margin-top: 8px;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #93c5fd;
+    animation: pulseHint 1.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { opacity: 0.45; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(2px); }
+  }
+
+  .spot-cmd-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .spot-cmd-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .spot-cmd-btn {
+    flex: 1;
+    background: rgba(37, 99, 235, 0.94);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .spot-cmd-btn.green {
+    background: #16a34a;
+  }
+
+  /* ToDoタブ */
+  .todo-panel {
+    background: #f8fafc;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .todo-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .todo-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+
+  .todo-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .todo-card.done {
+    background: #f1f5f9;
+    color: #64748b;
+    text-decoration: line-through;
+  }
+
+  /* 下部4タブ */
+  .bottom-nav {
+    background: var(--nav-bg);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+    z-index: 25;
+  }
+
+  .nav-tab-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    padding: 9px 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    position: relative;
+  }
+
+  .nav-tab-btn.active {
+    color: #ffffff;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .nav-icon {
+    font-size: 15px;
+  }
+
+  .tab-alert-dot {
+    width: 7px;
+    height: 7px;
+    background: #ff4757;
+    border-radius: 50%;
+    position: absolute;
+    top: 7px;
+    right: 22%;
+    display: none;
+  }
+
+  .tab-alert-dot.show {
+    display: block;
+  }
+
+  /* ==========================================
+     ニコ生風配信オーバーレイ
+     ========================================== */
+  .live-stream-overlay {
+    position: absolute;
+    inset: 0;
+    background: #0d0f14;
+    color: #fff;
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .live-stream-overlay.active {
+    display: flex;
+  }
+
+  .nico-topbar {
+    background: #1b1d24;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2c303c;
+  }
+
+  .nico-logo {
+    font-size: 12px;
+    font-weight: 900;
+    background: #ffffff;
+    color: #111827;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .nico-live-badge {
+    background: #e11d48;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .nico-program-info {
+    background: #14161c;
+    padding: 10px 12px;
+    border-bottom: 1px solid #262934;
+  }
+
+  .nico-program-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.4;
+  }
+
+  .nico-program-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: #a1a1aa;
+  }
+
+  .nico-player-screen {
+    position: relative;
+    height: 250px;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 50% 45%, #1e293b 0%, #07090e 85%);
+    border-bottom: 1px solid #27272a;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .danmaku-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 4;
+  }
+
+  .danmaku-msg {
+    position: absolute;
+    right: -100%;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    animation: flyLeft 4.6s linear forwards;
+  }
+
+  .danmaku-msg.yellow { color: #fde047; }
+  .danmaku-msg.cyan { color: #67e8f9; }
+
+  @keyframes flyLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-660px); }
+  }
+
+  .streamer-cam-box {
+    z-index: 2;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(245, 158, 11, 0.7);
+    border-radius: 14px;
+    padding: 12px 20px;
+  }
+
+  .streamer-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #f59e0b;
+    color: #111827;
+    font-weight: 900;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 6px;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+  }
+
+  .nico-player-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #d4d4d8;
+    z-index: 5;
+  }
+
+  .nico-speech-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #111319;
+    padding: 14px 16px;
+    overflow-y: auto;
+  }
+
+  .nico-speech-speaker {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fbbf24;
+    margin-bottom: 6px;
+  }
+
+  .nico-speech-text {
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  .nico-comment-ticker {
+    background: #181b23;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 10px;
+    border: 1px solid #272b38;
+  }
+
+  /* タイトル・エンディング画面 */
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #161d29 0%, #0d1117 100%);
+    color: #fff;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 22px;
+    text-align: center;
+  }
+
+  .overlay-screen.hidden {
+    display: none;
+  }
+
+  .action-pill-btn {
+    background: #8de055;
+    color: #14240b;
+    border: none;
+    border-radius: 24px;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(141, 224, 85, 0.35);
+    margin-bottom: 10px;
+  }
+
+  .sub-pill-btn {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 24px;
+    padding: 11px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- スタート画面 -->
+  <div id="titleScreen" class="overlay-screen">
+    <button class="action-pill-btn" onclick="startChapter3()">第3章を開く</button>
+    <button id="loadSaveBtn" class="sub-pill-btn" onclick="loadSavePoint()" style="display:none;">セーブから再開</button>
+  </div>
+
+  <!-- エンディング画面 -->
+  <div id="endingScreen" class="overlay-screen hidden">
+    <div style="font-size:22px;font-weight:900;margin-bottom:10px;">第3章 完</div>
+    <div style="font-size:13.5px;color:#cbd5e1;margin-bottom:22px;line-height:1.6;">
+      憑后会の裏の顔と事件の真相は白日の下に晒された。<br>またいつもの5人で集まろう。
+    </div>
+    <button class="action-pill-btn" onclick="location.reload()">最初に戻る</button>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div>
+      <div class="room-title">いつものメンツ (5)</div>
+      <div class="room-sub" id="headerSub">オンライン</div>
+    </div>
+    <button id="speedBtn" class="hdr-btn" onclick="toggleSpeed()">速度: ゆっくり</button>
+  </header>
+
+  <!-- メインエリア -->
+  <div class="view-container">
+    <!-- 1. トークタブ -->
+    <div id="panel-chat" class="tab-panel active">
+      <div class="chat-view">
+        <div id="chatMessages" class="chat-messages">
+          <div id="typingRow" class="typing-indicator-row">
+            <div id="typingAvatar" class="avatar av-na">な</div>
+            <div class="typing-bubble">
+              <span id="typingLabel" class="typing-label">なおきが入力中</span>
+              <div class="typing-dots">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="actionDock" class="action-dock">
+          <div class="input-bar-mock">
+            <div class="input-field-mock">メッセージを入力</div>
+            <button class="send-btn-mock" disabled>送信</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ブラウザタブ（1章踏襲） -->
+    <div id="panel-browser" class="tab-panel browser-panel">
+      <div class="browser-bar">
+        <div class="search-input-wrap">
+          <input id="searchInput" class="search-input" type="text" placeholder="検索ワードを入力..." onkeydown="if(event.key==='Enter') executeSearch()">
+        </div>
+        <button class="search-go-btn" onclick="executeSearch()">検索</button>
+      </div>
+      <div id="browserHintBar" class="browser-hint-bar">気になる言葉を検索してみよう</div>
+      <div id="browserContent" class="browser-content">
+        <div class="search-card">
+          <div class="site-title">検索</div>
+          <div class="site-body">気になった病院名・団体名・人物名を入力して検索してください。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Googleマップ風マップタブ -->
+    <div id="panel-map" class="tab-panel map-panel">
+      <div class="gmap-search-bar">
+        <span>📍 <strong id="gmapPlaceLabel">三崎エリア 周辺マップ</strong></span>
+        <span class="gmap-status-pill" id="gmapTimePill">昼</span>
+      </div>
+
+      <svg class="gmap-canvas" viewBox="0 0 400 620" preserveAspectRatio="xMidYMid slice">
+        <rect x="0" y="0" width="400" height="620" fill="#f1f3f4" />
+        <path d="M 20 80 L 130 80 L 130 165 L 20 165 Z" fill="#ceead6" />
+        <text x="75" y="126" text-anchor="middle" fill="#137333" font-size="11" font-weight="600">三崎中央公園</text>
+        <path d="M 335 0 Q 315 180 350 360 T 325 620 L 368 620 Q 392 360 358 180 T 375 0 Z" fill="#aadaff" />
+
+        <g stroke="#dadce0" stroke-width="14" fill="none">
+          <line x1="0" y1="210" x2="400" y2="210" />
+          <line x1="0" y1="395" x2="400" y2="395" />
+          <line x1="155" y1="0" x2="155" y2="620" />
+          <line x1="275" y1="0" x2="275" y2="620" />
+        </g>
+        <g stroke="#ffffff" stroke-width="11" fill="none">
+          <line x1="0" y1="210" x2="400" y2="210" />
+          <line x1="0" y1="395" x2="400" y2="395" />
+          <line x1="155" y1="0" x2="155" y2="620" />
+          <line x1="275" y1="0" x2="275" y2="620" />
+        </g>
+
+        <line x1="0" y1="300" x2="400" y2="300" stroke="#f9ab00" stroke-width="16" />
+        <line x1="0" y1="300" x2="400" y2="300" stroke="#fde293" stroke-width="12" />
+        <line x1="0" y1="470" x2="400" y2="470" stroke="#9aa0a6" stroke-width="4" />
+        <line x1="0" y1="470" x2="400" y2="470" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 8" />
+
+        <rect x="172" y="456" width="84" height="24" rx="5" fill="#1a73e8" />
+        <text x="214" y="472" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">🚃 三崎駅前</text>
+
+        <!-- 1. 大舘クリニック -->
+        <g id="pinClinic" class="gmap-pin locked" onclick="onPinClick('clinic')">
+          <path d="M 95 276 C 95 276 75 253 75 238 A 20 20 0 1 1 115 238 C 115 253 95 276 95 276 Z" fill="#ea4335" stroke="#ffffff" stroke-width="2" />
+          <circle cx="95" cy="238" r="7" fill="#ffffff" />
+          <rect x="40" y="280" width="110" height="20" rx="10" fill="#ffffff" stroke="#dadce0" />
+          <text x="95" y="294" text-anchor="middle" fill="#202124" font-size="10.5" font-weight="bold">大舘クリニック</text>
+        </g>
+
+        <!-- 2. 三崎商店街 -->
+        <g id="pinShotengai" class="gmap-pin locked" onclick="onPinClick('shotengai')">
+          <path d="M 218 358 C 218 358 200 338 200 325 A 18 18 0 1 1 236 325 C 236 338 218 358 218 358 Z" fill="#ea4335" stroke="#ffffff" stroke-width="2" />
+          <circle cx="218" cy="325" r="6" fill="#ffffff" />
+          <rect x="176" y="362" width="84" height="20" rx="10" fill="#ffffff" stroke="#dadce0" />
+          <text x="218" y="376" text-anchor="middle" fill="#202124" font-size="10.5" font-weight="bold">三崎商店街</text>
+        </g>
+
+        <!-- 3. 東村大学病院 -->
+        <g id="pinHospital" class="gmap-pin locked" onclick="onPinClick('hospital')">
+          <path d="M 218 158 C 218 158 200 138 200 125 A 18 18 0 1 1 236 125 C 236 138 218 158 218 158 Z" fill="#ea4335" stroke="#ffffff" stroke-width="2" />
+          <circle cx="218" cy="125" r="6" fill="#ffffff" />
+          <rect x="172" y="162" width="92" height="20" rx="10" fill="#ffffff" stroke="#dadce0" />
+          <text x="218" y="176" text-anchor="middle" fill="#202124" font-size="10.5" font-weight="bold">東村大学病院</text>
+        </g>
+
+        <!-- 4. ファミレス（駅前・夜） -->
+        <g id="pinFamily" class="gmap-pin locked" onclick="onPinClick('family')">
+          <path d="M 214 535 C 214 535 196 515 196 502 A 18 18 0 1 1 232 502 C 232 515 214 535 214 535 Z" fill="#ea4335" stroke="#ffffff" stroke-width="2" />
+          <circle cx="214" cy="502" r="6" fill="#ffffff" />
+          <rect x="164" y="539" width="100" height="20" rx="10" fill="#ffffff" stroke="#dadce0" />
+          <text x="214" y="553" text-anchor="middle" fill="#202124" font-size="10.5" font-weight="bold">駅前ファミレス</text>
+        </g>
+
+        <!-- 5. テレビ局 -->
+        <g id="pinTv" class="gmap-pin locked" onclick="onPinClick('tv')">
+          <path d="M 88 535 C 88 535 70 515 70 502 A 18 18 0 1 1 106 502 C 106 515 88 535 88 535 Z" fill="#ea4335" stroke="#ffffff" stroke-width="2" />
+          <circle cx="88" cy="502" r="6" fill="#ffffff" />
+          <rect x="52" y="539" width="72" height="20" rx="10" fill="#ffffff" stroke="#dadce0" />
+          <text x="88" y="553" text-anchor="middle" fill="#202124" font-size="10.5" font-weight="bold">テレビ局</text>
+        </g>
+      </svg>
+
+      <div class="gmap-bottom-sheet">
+        <div class="gmap-sheet-title" id="gmapSheetTitle">マップ</div>
+        <div class="gmap-sheet-sub" id="gmapSheetSub">移動できるピンをタップしよう</div>
+      </div>
+
+      <!-- 一枚絵背景＋ラノベ風テキストボックス（タップ送り） -->
+      <div id="spotSceneOverlay" class="spot-scene-overlay">
+        <img id="spotBgImage" class="spot-bg-image" src="" alt="背景画像" onload="this.classList.add('has-img')" onerror="this.classList.remove('has-img')">
+        <div id="spotBgPlaceholder" class="spot-bg-placeholder bg-day">
+          <div class="placeholder-filename-box">
+            一枚絵ファイル差し込み枠<br>
+            <strong id="spotFilenameText">ohdate_clinic_day.jpg</strong>
+          </div>
+        </div>
+
+        <div class="spot-top-bar">
+          <div class="spot-place-pill" id="spotPlacePill">大舘クリニック 前</div>
+          <button class="spot-back-map-btn" onclick="closeSpotOverlay()">✕ マップへ</button>
+        </div>
+
+        <div id="vnBottomBox" class="vn-bottom-box" onclick="onVnBoxTap()">
+          <div class="vn-speaker-name" id="vnSpeaker">はると</div>
+          <div class="vn-dialogue-text" id="vnDialogue"></div>
+          <div class="vn-tap-hint" id="vnTapHint" style="display:none;">▼ タップで次へ</div>
+          <div class="spot-cmd-bar" id="spotCmdBar" onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ToDoタブ -->
+    <div id="panel-todo" class="tab-panel todo-panel">
+      <div class="todo-title">調査ToDo</div>
+      <div class="todo-sub">進行に合わせて自動更新</div>
+      <div id="todoListArea"></div>
+    </div>
+
+    <!-- ニコ生風配信オーバーレイ -->
+    <div id="liveStreamOverlay" class="live-stream-overlay">
+      <div class="nico-topbar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="nico-logo">ニコニコ生放送</span>
+          <span class="nico-live-badge">● ON AIR</span>
+        </div>
+        <span style="font-size:11px;color:#a1a1aa;">co5829104</span>
+      </div>
+
+      <div class="nico-program-info">
+        <div class="nico-program-title">【緊急生放送】憑后会の真相！三崎商店街通り魔事件の隠蔽を全暴露する！</div>
+        <div class="nico-program-meta">
+          <span>放送者：<strong>なおちゃんマン</strong></span>
+          <span id="liveViewerCount" style="color:#fde047;font-weight:800;">来場者 1,840人 / コメ 412</span>
+        </div>
+      </div>
+
+      <div class="nico-player-screen">
+        <div id="danmakuLayer" class="danmaku-layer"></div>
+        <div class="streamer-cam-box">
+          <div class="streamer-avatar">な</div>
+          <div style="font-weight:900;font-size:15px;">なおちゃんマン</div>
+          <div style="font-size:11px;color:#fbbf24;margin-top:2px;">配信中</div>
+        </div>
+        <div class="nico-player-controls">
+          <span>▶ LIVE  |  画質: 1080p60</span>
+          <span id="liveElapsed">00:01:42</span>
+        </div>
+      </div>
+
+      <div class="nico-speech-panel">
+        <div>
+          <div class="nico-speech-speaker">なおちゃんマン（なおき）</div>
+          <div id="liveSpeechText" class="nico-speech-text"></div>
+          <div id="nicoCommentTicker" class="nico-comment-ticker">💬 視聴者：なにが始まるんだ！？</div>
+        </div>
+        <button id="liveNextBtn" class="prompt-action-btn red" onclick="advanceLiveStream()">暴露を進める ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下部4タブ -->
+  <nav class="bottom-nav">
+    <button id="nav-chat" class="nav-tab-btn active" onclick="switchTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span>トーク</span>
+      <span id="alert-chat" class="tab-alert-dot"></span>
+    </button>
+    <button id="nav-browser" class="nav-tab-btn" onclick="switchTab('browser')">
+      <span class="nav-icon">🌐</span>
+      <span>ブラウザ</span>
+      <span id="alert-browser" class="tab-alert-dot"></span>
+    </button>
+    <button id="nav-map" class="nav-tab-btn" onclick="switchTab('map')">
+      <span class="nav-icon">🗺️</span>
+      <span>マップ</span>
+      <span id="alert-map" class="tab-alert-dot"></span>
+    </button>
+    <button id="nav-todo" class="nav-tab-btn" onclick="switchTab('todo')">
+      <span class="nav-icon">✅</span>
+      <span>ToDo</span>
+      <span id="alert-todo" class="tab-alert-dot"></span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  const SAVE_KEY = 'ch3_save_point_v2';
+
+  const CHARS = {
+    na: { name: 'なおき', short: 'な', cls: 'av-na' },
+    yu: { name: 'ゆうま', short: 'ゆ', cls: 'av-yu' },
+    ta: { name: 'たかみち', short: 'た', cls: 'av-ta' },
+    sh: { name: 'しおり', short: 'し', cls: 'av-sh' }
+  };
+
+  const TODOS = [
+    { id: 't1', text: '大舘クリニックに行って救急車2台の真相を確かめる', done: false, unlocked: false },
+    { id: 't2', text: '三崎商店街や東村大学病院で被害者・搬送の事実を確認する', done: false, unlocked: false },
+    { id: 't3', text: '3人目の正体と、事件当日の経緯を突き止める', done: false, unlocked: false },
+    { id: 't4', text: '憑后会の公式サイトから裏の極秘情報を引き出す', done: false, unlocked: false },
+    { id: 't5', text: '集めた証拠を世間に公表する', done: false, unlocked: false }
+  ];
+
+  let speedMultiplier = 1.3;
+  let activeSearchTask = null;
+  let enabledPins = new Set();
+  let currentMapMode = null;
+  let liveStep = 0;
+  let danmakuInterval = null;
+
+  // タップ進行用の会話キュー
+  let vnQueue = [];
+  let vnIndex = 0;
+  let vnOnFinish = null;
+
+  const chatMessages = document.getElementById('chatMessages');
+  const typingRow = document.getElementById('typingRow');
+  const typingAvatar = document.getElementById('typingAvatar');
+  const typingLabel = document.getElementById('typingLabel');
+  const actionDock = document.getElementById('actionDock');
+  const searchInput = document.getElementById('searchInput');
+  const browserContent = document.getElementById('browserContent');
+  const browserHintBar = document.getElementById('browserHintBar');
+  const headerSub = document.getElementById('headerSub');
+
+  function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function scrollChat() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function switchTab(tabName) {
+    ['chat', 'browser', 'map', 'todo'].forEach(t => {
+      document.getElementById('panel-' + t).classList.toggle('active', t === tabName);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tabName);
+      document.getElementById('alert-' + t).classList.remove('show');
+    });
+    if (tabName === 'browser') {
+      setTimeout(() => searchInput.focus(), 80);
+    }
+    if (tabName === 'todo') {
+      renderTodo();
+    }
+  }
+
+  function notifyTab(tabName) {
+    const isActive = document.getElementById('panel-' + tabName).classList.contains('active');
+    if (!isActive) {
+      document.getElementById('alert-' + tabName).classList.add('show');
+    }
+  }
+
+  function unlockTodo(id) {
+    const item = TODOS.find(t => t.id === id);
+    if (item && !item.unlocked) {
+      item.unlocked = true;
+      notifyTab('todo');
+      renderTodo();
+    }
+  }
+
+  function completeTodo(id) {
+    const item = TODOS.find(t => t.id === id);
+    if (item && !item.done) {
+      item.done = true;
+      item.unlocked = true;
+      notifyTab('todo');
+      renderTodo();
+    }
+  }
+
+  function renderTodo() {
+    const area = document.getElementById('todoListArea');
+    const items = TODOS.filter(t => t.unlocked);
+    if (items.length === 0) {
+      area.innerHTML = `<div class="todo-card">まだToDoはない。トークを進めよう。</div>`;
+      return;
+    }
+    area.innerHTML = items.map(item => `
+      <div class="todo-card ${item.done ? 'done' : ''}">
+        <span>${item.done ? '☑' : '☐'}</span>
+        <span>${escapeHtml(item.text)}</span>
+      </div>
+    `).join('');
+  }
+
+  function setTimeLabel(label) {
+    document.getElementById('gmapTimePill').textContent = label;
+  }
+
+  function toggleSpeed() {
+    const btn = document.getElementById('speedBtn');
+    if (speedMultiplier === 1.3) {
+      speedMultiplier = 0.8;
+      btn.textContent = '速度: 標準';
+    } else {
+      speedMultiplier = 1.3;
+      btn.textContent = '速度: ゆっくり';
+    }
+  }
+
+  function showMockInput(ph = 'メッセージを入力') {
+    actionDock.innerHTML = `
+      <div class="input-bar-mock">
+        <div class="input-field-mock">${escapeHtml(ph)}</div>
+        <button class="send-btn-mock" disabled>送信</button>
+      </div>
+    `;
+  }
+
+  function addTimeDivider(label) {
+    const div = document.createElement('div');
+    div.className = 'time-divider';
+    div.textContent = label;
+    chatMessages.insertBefore(div, typingRow);
+    scrollChat();
+  }
+
+  function appendMessage(sender, text, options = {}) {
+    const row = document.createElement('div');
+    row.className = 'msg-row' + (sender === 'ha' ? ' me' : '');
+
+    if (sender !== 'ha') {
+      const av = document.createElement('div');
+      av.className = 'avatar ' + CHARS[sender].cls;
+      av.textContent = CHARS[sender].short;
+      row.appendChild(av);
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-content-wrap';
+
+    if (sender !== 'ha') {
+      const nameEl = document.createElement('div');
+      nameEl.className = 'sender-name';
+      nameEl.textContent = CHARS[sender].name;
+      wrap.appendChild(nameEl);
+    }
+
+    const line = document.createElement('div');
+    line.className = 'bubble-line';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (text) {
+      bubble.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+    }
+
+    if (options.urlCard) {
+      const card = document.createElement('div');
+      card.className = 'url-card' + (options.urlCard.isLive ? ' live-card' : '');
+      card.innerHTML = `
+        ${options.urlCard.domain ? `<div class="url-card-domain">${escapeHtml(options.urlCard.domain)}</div>` : ''}
+        <div class="url-card-title">${escapeHtml(options.urlCard.title)}</div>
+        ${options.urlCard.sub ? `<div class="url-card-sub">${escapeHtml(options.urlCard.sub)}</div>` : ''}
+      `;
+      if (options.urlCard.onClick) {
+        card.onclick = options.urlCard.onClick;
+      }
+      bubble.appendChild(card);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = sender === 'ha' ? '既読 4' : '';
+
+    line.appendChild(bubble);
+    line.appendChild(meta);
+    wrap.appendChild(line);
+    row.appendChild(wrap);
+
+    chatMessages.insertBefore(row, typingRow);
+    scrollChat();
+    notifyTab('chat');
+  }
+
+  // 「はるとが入力中」はなし。他の4人のみ表示
+  function showTyping(sender) {
+    if (sender === 'ha' || !CHARS[sender]) return;
+    const info = CHARS[sender];
+    typingAvatar.className = 'avatar ' + info.cls;
+    typingAvatar.textContent = info.short;
+    typingLabel.textContent = `${info.name}が入力中`;
+    headerSub.textContent = `${info.name}が入力中…`;
+    showMockInput(`${info.name}が入力中…`);
+    typingRow.classList.add('active');
+    scrollChat();
+  }
+
+  function hideTyping() {
+    typingRow.classList.remove('active');
+    headerSub.textContent = 'オンライン';
+    showMockInput('メッセージを入力');
+  }
+
+  async function playSequence(steps, onComplete) {
+    showMockInput('メッセージを入力');
+    for (const step of steps) {
+      if (step.divider) {
+        await sleep(550 * speedMultiplier);
+        addTimeDivider(step.divider);
+        continue;
+      }
+      await sleep((step.pauseBefore ?? 700) * speedMultiplier);
+      if (step.s !== 'ha') {
+        showTyping(step.s);
+        const charCount = (step.t || '').length;
+        const rawTypingMs = Math.min(2800, Math.max(950, charCount * 70));
+        await sleep(rawTypingMs * speedMultiplier);
+        hideTyping();
+      }
+      appendMessage(step.s, step.t, step);
+    }
+    if (onComplete) onComplete();
+  }
+
+  function showChoices(choices) {
+    actionDock.innerHTML = '';
+    const list = document.createElement('div');
+    list.className = 'choice-list';
+
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span>${escapeHtml(c.label)}</span><span class="choice-send-icon">送信 ▶</span>`;
+      btn.onclick = () => {
+        showMockInput('メッセージを入力');
+        if (c.sendToChat !== false) {
+          appendMessage('ha', c.sendText || c.label, c.options || {});
+        }
+        if (c.next) c.next();
+      };
+      list.appendChild(btn);
+    });
+
+    actionDock.appendChild(list);
+    scrollChat();
+  }
+
+  function showPromptBtn(label, onClick, isRed = false) {
+    actionDock.innerHTML = `
+      <button class="prompt-action-btn ${isRed ? 'red' : ''}" onclick="(${onClick.toString()})()">${escapeHtml(label)}</button>
+    `;
+  }
+
+  // ==========================================
+  // ブラウザ検索（1章踏襲・事前入力なし）
+  // ==========================================
+  function promptSearch(taskConfig) {
+    activeSearchTask = taskConfig;
+    searchInput.value = '';
+    browserHintBar.textContent = taskConfig.hint;
+    browserContent.innerHTML = `
+      <div class="search-card">
+        <div class="site-title">検索</div>
+        <div class="site-body">検索窓にキーワードを入力して検索してください。（ヒント：${escapeHtml(taskConfig.hint)}）</div>
+      </div>
+    `;
+    notifyTab('browser');
+    showPromptBtn(`🔍 ブラウザを開いて「${taskConfig.buttonLabel}」を調べる`, () => {
+      switchTab('browser');
+    });
+  }
+
+  function executeSearch() {
+    const q = searchInput.value.trim();
+    if (!q) return;
+
+    if (!activeSearchTask) {
+      browserContent.innerHTML = `
+        <div class="search-meta-count">約 1,240 件 （0.18秒）</div>
+        <div class="search-card">
+          <div class="site-title">「${escapeHtml(q)}」の検索結果</div>
+          <div class="site-body">今は特に新しい情報は見つからなかった。トークに戻ろう。</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeSearchTask.match(q)) {
+      activeSearchTask.render(q);
+    } else {
+      browserContent.innerHTML = `
+        <div class="search-meta-count">約 12 件 （0.20秒）</div>
+        <div class="search-card">
+          <div class="site-title">「${escapeHtml(q)}」に一致する有力な情報は見つかりませんでした</div>
+          <div class="site-body">別のキーワードで検索してみよう。（ヒント：${escapeHtml(activeSearchTask.hint)}）</div>
+        </div>
+      `;
+    }
+  }
+
+  // ==========================================
+  // マップ＆ラノベ風タップ進行システム
+  // ==========================================
+  function setMapPins(pinIds, sheetTitle, sheetSub, mode) {
+    enabledPins = new Set(pinIds);
+    currentMapMode = mode;
+    const mapAll = {
+      clinic: 'pinClinic',
+      shotengai: 'pinShotengai',
+      hospital: 'pinHospital',
+      family: 'pinFamily',
+      tv: 'pinTv'
+    };
+    Object.entries(mapAll).forEach(([id, elId]) => {
+      document.getElementById(elId).classList.toggle('locked', !enabledPins.has(id));
+    });
+    document.getElementById('gmapSheetTitle').textContent = sheetTitle;
+    document.getElementById('gmapSheetSub').textContent = sheetSub;
+    notifyTab('map');
+  }
+
+  function closeSpotOverlay() {
+    document.getElementById('spotSceneOverlay').classList.remove('active');
+  }
+
+  function setSpotBg(placeLabel, filename, toneClass) {
+    const img = document.getElementById('spotBgImage');
+    const ph = document.getElementById('spotBgPlaceholder');
+    document.getElementById('spotFilenameText').textContent = filename;
+    img.classList.remove('has-img');
+    img.src = filename; // ★ ここに画像ファイル名を入れる
+    ph.className = 'spot-bg-placeholder ' + (toneClass || 'bg-day');
+    document.getElementById('spotPlacePill').textContent = placeLabel;
+  }
+
+  // 1セリフずつタップで進む関数
+  function playVnDialogue(lines, onFinish) {
+    vnQueue = lines;
+    vnIndex = 0;
+    vnOnFinish = onFinish;
+    document.getElementById('spotCmdBar').innerHTML = '';
+    document.getElementById('spotSceneOverlay').classList.add('active');
+    renderCurrentVnLine();
+  }
+
+  function renderCurrentVnLine() {
+    const line = vnQueue[vnIndex];
+    const speakerEl = document.getElementById('vnSpeaker');
+    const textEl = document.getElementById('vnDialogue');
+    const hintEl = document.getElementById('vnTapHint');
+    const boxEl = document.getElementById('vnBottomBox');
+
+    if (line.narration) {
+      speakerEl.textContent = '（地の文）';
+      speakerEl.classList.add('narration');
+    } else {
+      speakerEl.textContent = line.s;
+      speakerEl.classList.remove('narration');
+    }
+    textEl.textContent = line.t;
+
+    const hasMore = vnIndex < vnQueue.length - 1;
+    if (hasMore) {
+      hintEl.style.display = 'block';
+      boxEl.classList.add('tap-ready');
+    } else {
+      hintEl.style.display = 'none';
+      boxEl.classList.remove('tap-ready');
+      if (vnOnFinish) {
+        const doneCb = vnOnFinish;
+        vnOnFinish = null;
+        doneCb();
+      }
+    }
+  }
+
+  function onVnBoxTap() {
+    if (vnIndex < vnQueue.length - 1) {
+      vnIndex++;
+      renderCurrentVnLine();
+    }
+  }
+
+  function showSpotButtons(buttons) {
+    const bar = document.getElementById('spotCmdBar');
+    bar.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'spot-cmd-row';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'spot-cmd-btn' + (b.green ? ' green' : '');
+      btn.textContent = b.label;
+      btn.onclick = b.onClick;
+      row.appendChild(btn);
+    });
+    bar.appendChild(row);
+  }
+
+  function showSpotChoices(choices) {
+    const bar = document.getElementById('spotCmdBar');
+    bar.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'spot-cmd-btn';
+      btn.style.textAlign = 'left';
+      btn.textContent = c.label;
+      btn.onclick = c.onClick;
+      bar.appendChild(btn);
+    });
+  }
+
+  function onPinClick(pinId) {
+    if (!enabledPins.has(pinId)) return;
+
+    if (pinId === 'clinic' && currentMapMode === 'clinic') {
+      startClinicScene();
+    } else if (pinId === 'shotengai' && currentMapMode === 'shotengai_day') {
+      startShotengaiDayScene();
+    } else if (pinId === 'hospital' && currentMapMode === 'hospital_day') {
+      startHospitalDayScene();
+    } else if (pinId === 'shotengai' && currentMapMode === 'shotengai_evening') {
+      startShotengaiEveningScene();
+    } else if (pinId === 'hospital' && currentMapMode === 'hospital_night') {
+      startHospitalNightScene();
+    } else if (pinId === 'family' && currentMapMode === 'family_night') {
+      startFamilyRestaurantScene();
+    } else if (pinId === 'tv' && currentMapMode === 'tv') {
+      startTvStationScene();
+    }
+  }
+
+  // --- ① 大舘クリニック ---
+  function startClinicScene() {
+    let patientDone = false;
+    let searchDone = false;
+    let nurseDone = false;
+
+    const showClinicMenu = () => {
+      const btns = [];
+      if (!nurseDone) {
+        btns.push({
+          label: '聞き込み',
+          onClick: () => {
+            if (!patientDone) {
+              patientDone = true;
+              playVnDialogue([
+                { s: 'はると', t: 'すいません' },
+                { s: '大舘クリニックに来た患者', t: 'はい、' },
+                { s: 'はると', t: 'この前商店街で起きた事件ご存知ですか？' },
+                { s: '大舘クリニックに来た患者', t: 'もちろんよ〜、ここに運ばれてきたって話でしょ〜？' },
+                { s: 'はると', t: 'その事でなにか知ってませんか？' },
+                { s: '大舘クリニックに来た患者', t: 'なにかって言われてもね〜、特別なことはなにも知らないわよ？' },
+                { s: 'はると', t: 'そうですか、ありがとうございます' }
+              ], () => {
+                if (searchDone) {
+                  playVnDialogue([{ s: 'はると', t: 'もう少し聞き込みしてみよう' }], showClinicMenu);
+                } else {
+                  showClinicMenu();
+                }
+              });
+            } else if (!searchDone) {
+              playVnDialogue([{ s: 'はると', t: 'まずはあたりを探してみようか' }], showClinicMenu);
+            } else {
+              nurseDone = true;
+              playVnDialogue([
+                { s: 'はると', t: 'すいません' },
+                { s: '白衣を着た女性', t: 'あ、午後の診察は13時からなんですよ〜' },
+                { s: 'はると', t: 'じゃなくて、この前の商店街の事件の被害者がここに運ばれたって聞いたんですけど…' },
+                { s: '白衣を着た女性', t: 'あら、ごめんなさい、その事については何も話せないの' },
+                { s: '白衣を着た女性', t: '亡くなられた方もいるしね…' },
+                { s: '白衣を着た女性', t: 'ここに運ばれた2人のことについては何も話せませんので〜ごめんねさいね' },
+                { s: 'はると', t: 'ここに運ばれた2人？' },
+                { s: 'はると', t: 'どういう報道だったかな' }
+              ], showClinicMenu);
+            }
+          }
+        });
+      }
+      if (!searchDone) {
+        btns.push({
+          label: '探す',
+          onClick: () => {
+            searchDone = true;
+            playVnDialogue([
+              { narration: true, t: 'はるとはあたりを見回した' },
+              { narration: true, t: '目の前には綺麗な外観の大舘クリニックがある' }
+            ], () => {
+              if (patientDone) {
+                playVnDialogue([{ s: 'はると', t: 'もう少し聞き込みしてみよう' }], showClinicMenu);
+              } else {
+                showClinicMenu();
+              }
+            });
+          }
+        });
+      }
+      if (nurseDone) {
+        btns.push({
+          label: 'ブラウザで「通り魔」を検索する ▶',
+          green: true,
+          onClick: () => {
+            closeSpotOverlay();
+            switchTab('browser');
+            promptSearch({
+              buttonLabel: '通り魔',
+              hint: '「通り魔」で検索してみよう',
+              match: q => q.includes('通り魔'),
+              render: () => {
+                browserContent.innerHTML = `
+                  <div class="search-meta-count">約 18,400 件 （0.16秒）</div>
+                  <div class="search-card">
+                    <div class="site-url">news-archive.example › incident-misaki</div>
+                    <div class="site-title">【報道】三崎商店街で通り魔事件、搬送先について</div>
+                    <div class="site-body">
+                      報道では<strong>大舘クリニックに1人</strong>、<strong>東村大学病院に1人</strong>と書いてある。
+                    </div>
+                  </div>
+                  <button class="share-to-chat-btn" onclick="afterTorimaSearch()">トークへ戻って報告する</button>
+                `;
+              }
+            });
+          }
+        });
+      }
+      showSpotButtons(btns);
+    };
+
+    setSpotBg('大舘クリニック 前', 'ohdate_clinic_day.jpg', 'bg-day');
+    playVnDialogue([
+      { s: 'はると', t: '勢いで来ちゃったけどどうしようか' }
+    ], showClinicMenu);
+  }
+
+  function afterTorimaSearch() {
+    activeSearchTask = null;
+    switchTab('chat');
+    playSequence([
+      { s: 'ha', t: 'なあ、大舘クリニックに救急車が2台あったんだよな？' },
+      { s: 'ta', t: 'あったよ！確実に2台あった！なんか不自然だと思ったからここでみんなに話したんだもん' },
+      { s: 'ha', t: 'いま大舘クリニック付近で話聞いたんだけど、同じく2人運ばれたって言ってるから間違いないと思う' },
+      { s: 'ha', t: 'でも報道では大舘クリニックには1人しか運ばれてないと書いてあるんだよね' },
+      { s: 'yu', t: '誰も載せてない救急車がわざわざクリニックに来る事ってないよな？' },
+      { s: 'na', t: '報道されてない被害者がいるって事…？' },
+      { s: 'ta', t: 'これは深追いする必要がありそうですな〜' },
+      { s: 'ha', t: '商店街にも行ってみる' }
+    ], () => {
+      setMapPins(['shotengai'], '三崎商店街', 'マップで三崎商店街を選択して移動しよう', 'shotengai_day');
+      showPromptBtn('🗺️ マップを開いて三崎商店街へ移動する', () => switchTab('map'));
+    });
+  }
+
+  // --- ② 三崎商店街（昼） ---
+  function startShotengaiDayScene() {
+    let oldManDone = false;
+    let searchDone = false;
+    let madamDone = false;
+
+    const showMenu = () => {
+      const btns = [];
+      if (!madamDone) {
+        btns.push({
+          label: '聞き込み',
+          onClick: () => {
+            if (!oldManDone) {
+              oldManDone = true;
+              playVnDialogue([
+                { s: 'はると', t: 'すいません、この前の事件のことを調べてるんですが、何か知りませんか？' },
+                { s: '通りすがりのおじいさん', t: 'ああ〜あの事件な〜ありゃ悲惨だった…何人も亡くなってしもうた…' },
+                { s: 'はると', t: '何人も！？1人だけじゃないんですか！？' },
+                { s: '通りすがりのおじいさん', t: '頭がおかしくなったやつがの、次々と歩行者を刺していったんじゃ、数えきれないほどにな…50年、いや47年前の事件じゃな' },
+                { s: 'はると', t: '（そんな昔の話かよ）' },
+                { s: 'はると', t: 'この前の事件については何か知りませんか？' },
+                { s: '通りすがりのおじいさん', t: 'この前の事件についてはなにも知らんよ' },
+                { s: 'はると', t: 'そうですか、ありがとうございます' }
+              ], () => {
+                if (searchDone) {
+                  playVnDialogue([{ s: 'はると', t: 'もう少し聞き込みしてみよう' }], showMenu);
+                } else {
+                  showMenu();
+                }
+              });
+            } else if (!searchDone) {
+              playVnDialogue([{ s: 'はると', t: 'まずは辺りを探してみよう' }], showMenu);
+            } else {
+              madamDone = true;
+              playVnDialogue([
+                { s: 'はると', t: 'すいません、この前の事件についてなにか知りませんか？' },
+                { s: '買い物帰りのマダム', t: 'あら、あなた警察の方？' },
+                { s: 'はると', t: 'いや、警察ではないんですが、気になることがありまして…' },
+                { s: '買い物帰りのマダム', t: '警察でもないのに聞き込みなんかしてるの？怪しいわね' },
+                { s: 'はると', t: 'あっいや、怪しくないですよ！僕はただこの事件の真実を知りたくて' },
+                { s: '買い物帰りのマダム', t: '真実？はぁ、警察の発表が真実なんじゃありません？警察でもないのにそんなこと聞いてると痛い目見るわよ' },
+                { s: 'はると', t: 'はあ…' },
+                { s: 'はると', t: '特に有益な情報は得られなかったが一応みんなに報告しよう' }
+              ], showMenu);
+            }
+          }
+        });
+      }
+      if (!searchDone) {
+        btns.push({
+          label: '探す',
+          onClick: () => {
+            searchDone = true;
+            playVnDialogue([
+              { narration: true, t: 'はるとは辺りを見回した' },
+              { narration: true, t: '血痕などは残っていないし、規制線などもすでになくなっている' }
+            ], () => {
+              if (oldManDone) {
+                playVnDialogue([{ s: 'はると', t: 'もう少し聞き込みしてみよう' }], showMenu);
+              } else {
+                showMenu();
+              }
+            });
+          }
+        });
+      }
+      if (madamDone) {
+        btns.push({
+          label: 'トークへ戻って報告する ▶',
+          green: true,
+          onClick: () => {
+            closeSpotOverlay();
+            switchTab('chat');
+            playSequence([
+              { s: 'ha', t: '商店街では特に何も聞けなかった' },
+              { s: 'yu', t: 'まぁそんな上手くいかないよな' },
+              { s: 'ta', t: '東村大学病院にも行ってみる？' },
+              { s: 'ta', t: 'てかおれも行こうかな！' },
+              { s: 'ta', t: '一緒に聞き込みしようぜ！' },
+              { s: 'na', t: '行きたくてうずうずしてるじゃん' },
+              { s: 'na', t: 'ごめん、おれも行きたいんだけどちょっと用事あるから抜けるわ！' },
+              { s: 'yu', t: '最近あいつ忙しそうだよな' },
+              { s: 'sh', t: 'なんか趣味ができたとかいってたよ' },
+              { s: 'yu', t: '歴史とか都市伝説とか好きだからそういう感じの趣味かな' },
+              { s: 'yu', t: 'ま、いいか' }
+            ], () => {
+              setMapPins(['hospital'], '東村大学病院', 'マップを開いて東村大学病院に移動しよう', 'hospital_day');
+              showPromptBtn('🗺️ マップを開いて東村大学病院へ移動する', () => switchTab('map'));
+            });
+          }
+        });
+      }
+      showSpotButtons(btns);
+    };
+
+    setSpotBg('三崎商店街（昼）', 'shotengai_day.jpg', 'bg-day');
+    playVnDialogue([
+      { s: 'はると', t: '事件の目撃者がいればいいが' }
+    ], showMenu);
+  }
+
+  // --- ③ 東村大学病院（昼） ---
+  function startHospitalDayScene() {
+    let guardDone = false;
+    let searchDone = false;
+
+    const showMenu = () => {
+      const btns = [];
+      if (!guardDone) {
+        btns.push({
+          label: '聞き込み',
+          onClick: () => {
+            guardDone = true;
+            playVnDialogue([
+              { s: 'はると', t: 'すいません、この前の事件について聞きたいんですけど' },
+              { s: '警備員', t: '事件？教えられることは何もないよ' },
+              { s: 'たかみち', t: 'そこをなんとか〜どんな人が運ばれてきたとか知らないですか？' },
+              { s: '警備員', t: '知らないし、知ってたとしても教えられないよ' },
+              { s: '警備員', t: 'それに私は昼間の担当だから夕方以降のことは本当に知らないよ' },
+              { s: 'たかみち', t: 'え〜教えてくださいよ〜' },
+              { s: 'はると', t: 'たかみち、もういいだろ、本当に何も知らなそうだし' }
+            ], checkBothDone);
+          }
+        });
+      }
+      if (!searchDone) {
+        btns.push({
+          label: '探す',
+          onClick: () => {
+            searchDone = true;
+            playVnDialogue([
+              { narration: true, t: '立派な大学病院だ' },
+              { narration: true, t: 'こっちの方が急患を受け入れてくれそうなのになんでクリニックに2台行ったんだろう' }
+            ], checkBothDone);
+          }
+        });
+      }
+      showSpotButtons(btns);
+    };
+
+    const checkBothDone = () => {
+      if (guardDone && searchDone) {
+        playVnDialogue([
+          { s: 'はると', t: 'また後で来ようか' },
+          { s: 'たかみち', t: 'そうだね、夕方以降の警備員だったら何か知ってるかもしれないってことだろ？' },
+          { s: 'はると', t: 'その通り' },
+          { s: 'たかみち', t: 'おれも調査員として目の付け所が良くなってきたかもな…へへ' },
+          { s: 'はると', t: '（1人で来ればよかった）' },
+          { s: 'はると', t: '夕方まで時間あるからもう一度商店街に行ってみるか' }
+        ], () => {
+          showSpotButtons([{
+            label: 'マップへ戻って商店街へ ▶',
+            green: true,
+            onClick: () => {
+              closeSpotOverlay();
+              setTimeLabel('夕方');
+              setMapPins(['shotengai'], '三崎商店街（夕方）', 'マップを選択して商店街に移動しよう', 'shotengai_evening');
+              switchTab('map');
+            }
+          }]);
+        });
+      } else {
+        showMenu();
+      }
+    };
+
+    setSpotBg('東村大学病院（昼）', 'hospital_day.jpg', 'bg-day');
+    playVnDialogue([
+      { s: 'たかみち', t: 'よお！はると調査員！' },
+      { s: 'はると', t: 'なんだよそれ' },
+      { s: 'たかみち', t: 'こうやって足を運んで聞き込み調査するのが我々下っ端の仕事だからな！' },
+      { s: 'はると', t: 'おれらが下っ端ってことは足を使ってないゆうまが上司ってことか？' },
+      { s: 'たかみち', t: 'まぁそうなるな！' },
+      { s: 'はると', t: 'なんでこんなノリノリなんだよ…' }
+    ], showMenu);
+  }
+
+  // --- ④ 三崎商店街（夕方：魚屋・アジ購入） ---
+  function startShotengaiEveningScene() {
+    setSpotBg('三崎商店街（夕方）', 'shotengai_evening.jpg', 'bg-evening');
+    playVnDialogue([
+      { s: 'たかみち', t: 'つい最近殺人事件が起きた感じしないな〜' },
+      { s: 'たかみち', t: '別にいつも通りの商店街だ' },
+      { s: 'はると', t: 'もう一度聞き込みをしてみよう' }
+    ], () => {
+      showSpotButtons([{
+        label: '聞き込み',
+        onClick: () => {
+          playVnDialogue([
+            { s: 'はると', t: 'すいませーん' },
+            { s: '魚屋のおっちゃん', t: 'はいよ！今日はアジが安いよ！1カゴ300円！お兄ちゃん魚捌けないなら3枚におろしてあげるよ！' },
+            { s: 'はると', t: 'いや、この前の事件について聞きたくて' },
+            { s: '魚屋のおっちゃん', t: 'あぁ、あの事件！おれが気づいた時には3人とも倒れてたから、なにがどうなったのかはわからないんだよ！悪いな！' },
+            { s: 'たかみち', t: '3人倒れてた！？' },
+            { s: '魚屋のおっちゃん', t: 'おう！おれが通報したからな！救急車3台寄越してくれ！ってな！' },
+            { s: 'はると', t: 'やっぱり救急車は3台あったんだ！' },
+            { s: 'はると', t: '1台は東村大学病院、2台は大舘クリニック！' },
+            { s: 'たかみち', t: 'じゃあ警察発表は嘘ってことだよね！？' },
+            { s: 'はると', t: 'おそらくそうなると思う' },
+            { s: 'たかみち', t: 'まじかよ！俺たちまたしても真実に一歩近づいてるじゃん！' },
+            { s: '魚屋のおっちゃん', t: 'おい！あんたら何も買わないで帰るつもりかい！？' },
+            { s: '魚屋のおっちゃん', t: '今日のアジは最高だよ！1カゴどうよ！' },
+            { s: 'はると', t: 'あー' },
+            { s: 'たかみち', t: 'じゃあ1カゴもらいます…' },
+            { s: '魚屋のおっちゃん', t: 'まいど！' },
+            { s: 'たかみち', t: 'どうしようこれ' },
+            { s: 'はると', t: 'いや、買わなきゃよかったじゃん' },
+            { s: 'たかみち', t: 'おれあぁいう時どうやって断ればいいかわからないんだよ〜' },
+            { s: 'たかみち', t: 'はやく冷蔵庫に入れないとアジが痛んじゃうから一旦帰るわ！' },
+            { s: 'はると', t: '東村大学病院は？' },
+            { s: 'たかみち', t: '悪い！1人で行ってきて！' },
+            { s: 'はると', t: 'なんだよそれ、まぁその方がいいけど' }
+          ], () => {
+            showSpotButtons([{
+              label: 'マップへ戻って2回目の東村大学病院へ ▶',
+              green: true,
+              onClick: () => {
+                closeSpotOverlay();
+                // ★ 商店街から2回目の大学病院に移ったタイミングで「夜」に切り替わる
+                setTimeLabel('夜');
+                setMapPins(['hospital'], '東村大学病院（夜）', '夜の東村大学病院へ移動しよう', 'hospital_night');
+                switchTab('map');
+              }
+            }]);
+          });
+        }
+      }]);
+    });
+  }
+
+  // --- ⑤ 東村大学病院（夜） ---
+  function startHospitalNightScene() {
+    setSpotBg('東村大学病院（夜）', 'hospital_night.jpg', 'bg-night');
+    playVnDialogue([
+      { s: 'はると', t: 'なんであいつ魚買ったんだよ…' }
+    ], () => {
+      showSpotButtons([{
+        label: '聞き込み',
+        onClick: () => {
+          playVnDialogue([
+            { s: 'はると', t: 'すいません、事件当日の警備員さんですか？' },
+            { s: '警備員', t: 'あぁ、そうだよ' },
+            { s: 'はると', t: 'ここに来た救急車は1台ですよね？' },
+            { s: '警備員', t: 'あぁ、1台だな。そのくらいなら答えてもいいけどこれ以上は答えられないよ' },
+            { s: 'はると', t: 'いえ、これで充分です、ありがとうございました' },
+            { s: 'はると', t: '救急車の台数の裏が取れた。みんなに報告しよう' }
+          ], () => {
+            showSpotButtons([{
+              label: 'トークへ戻って報告する ▶',
+              green: true,
+              onClick: () => {
+                closeSpotOverlay();
+                completeTodo('t1');
+                completeTodo('t2');
+                unlockTodo('t3');
+                switchTab('chat');
+                startPostInvestigationChat();
+              }
+            }]);
+          });
+        }
+      }]);
+    });
+  }
+
+  // --- 調査後トーク〜しおり告白 ---
+  function startPostInvestigationChat() {
+    playSequence([
+      { s: 'ta', t: '誰かアジ食べない？' },
+      { s: 'yu', t: 'アジ？なんの話？' },
+      { s: 'ta', t: 'なんか成り行きでアジ買わされちゃってさ' },
+      { s: 'na', t: 'なんでだよw' },
+      { s: 'yu', t: 'いらないならもらうけどw' },
+      { s: 'ha', t: '商店街の魚屋さん、大舘クリニックの看護師さん、東村大学病院の警備員の証言から救急車の台数と行き先が確定したよ' },
+      { s: 'yu', t: 'おつかれさま！どんな感じだったんだ？' },
+      { s: 'ha', t: 'まず、商店街で倒れてたのは…' }
+    ], () => {
+      showChoices([
+        { label: '2人', sendText: 'まず、商店街で倒れてたのは2人だ', next: () => askHospitalClinicCount() },
+        { label: '3人', sendText: 'まず、商店街で倒れてたのは3人だ', next: () => askHospitalClinicCount() },
+        { label: '4人', sendText: 'まず、商店街で倒れてたのは4人だ', next: () => askHospitalClinicCount() }
+      ]);
+    });
+  }
+
+  function askHospitalClinicCount() {
+    appendMessage('ha', '大舘クリニックに運ばれたのが…');
+    showChoices([
+      { label: '1人', sendText: '大舘クリニックに運ばれたのが1人だ', next: () => afterTwoChoices() },
+      { label: '2人', sendText: '大舘クリニックに運ばれたのが2人だ', next: () => afterTwoChoices() },
+      { label: '3人', sendText: '大舘クリニックに運ばれたのが3人だ', next: () => afterTwoChoices() }
+    ]);
+  }
+
+  function afterTwoChoices() {
+    playSequence([
+      { s: 'ha', t: '東村大学病院に運ばれたのが1人だ' },
+      { s: 'ha', t: 'それぞれの場所で関係者に話を聞いたから間違いない' },
+      { s: 'na', t: 'だとしたらやっぱり警察発表と報道内容は事実を言ってないことになるよな' },
+      { s: 'ha', t: 'そういうことだ' },
+      { s: 'ha', t: '次はこの3人目が誰なのか探そうと思う' },
+      { s: 'yu', t: 'いいけど、あてはあるのか？' },
+      { s: 'ha', t: 'ないんだなそれが…' },
+      { s: 'sh', t: '…私あるよ' },
+      { s: 'yu', t: 'なにかあるのか！？' },
+      { s: 'sh', t: '実は通り魔事件の日、和久と良紀と会ってたんだ' },
+      { s: 'ha', t: '！？！？！？' },
+      { s: 'yu', t: 'まじか！？' },
+      { s: 'na', t: 'え、マジ？' },
+      { s: 'ta', t: '新証言きたー！' },
+      { s: 'sh', t: 'みんな今から駅前のファミレス来れる？' },
+      { s: 'sh', t: '実際に会って話さない？' },
+      { s: 'yu', t: 'そうだな' },
+      { s: 'ta', t: 'じゃあ15分後に駅前のファミレスで！' },
+      { s: 'ha', t: '了解' }
+    ], () => {
+      setMapPins(['family'], '駅前ファミレス（夜）', 'マップから駅前ファミレスへ移動しよう', 'family_night');
+      showPromptBtn('🗺️ マップを開いて駅前ファミレスへ移動する', () => switchTab('map'));
+    });
+  }
+
+  // --- ⑥ 夜のファミレス（3択〜解散までファミレス画面内で完結） ---
+  function startFamilyRestaurantScene() {
+    setSpotBg('駅前ファミレス（夜）', 'family_restaurant_night.jpg', 'bg-night');
+    playVnDialogue([
+      { narration: true, t: 'ファミレスにつくと既に全員揃っていた' },
+      { s: 'ゆうま', t: 'はると、こっちこっち' },
+      { s: 'なおき', t: 'なんかメシ食う？' },
+      { s: 'はると', t: 'しおりの話を先に聞きたい' },
+      { s: 'たかみち', t: '一応アジ持ってきたよ' },
+      { s: 'はると', t: '絶対必要ないだろ' },
+      { s: 'ゆうま', t: 'じゃあしおり話いいか？' },
+      { s: 'しおり', t: 'うん、じゃあトークの続きから話すね' },
+      { s: 'しおり', t: '付き合ってた当時から3人でたまに遊んでたのね' },
+      { s: 'しおり', t: 'その頃から良紀は禁后教にハマり始めて' },
+      { s: 'しおり', t: 'あの日も和久から連絡が来て「良紀と会うから同席してほしい」って' },
+      { s: 'しおり', t: 'あんまり気乗りしなかったけど良紀に目を覚ましてほしいって気持ちはあったから商店街のカフェに行ったんだ' },
+      { s: 'しおり', t: 'そしたら知らないスーツの男の人がいて' },
+      { s: 'しおり', t: 'その人は憑后会の幹部の佐々木って言ってた' },
+      { s: 'しおり', t: '最初は和久が良紀に今やってるお札の販売とかを辞めろって話してたんだけど、途中で佐々木が変な提案をしてきたんだ' },
+      { s: 'ゆうま', t: '変な提案？' },
+      { s: 'しおり', t: 'うん、まず、憑后会は病院を運営してるちゃんとした組織です、と' },
+      { s: 'しおり', t: 'そしてゆくゆくは良紀を憑后会の社員として迎え入れる予定であると' },
+      { s: 'しおり', t: 'それで最後に、だから今は禁后教の事は目を瞑ってほしい、って' },
+      { s: 'たかみち', t: 'んー、辻褄が合ってるようで合ってない気がするね' },
+      { s: 'なおき', t: '憑后会のやり方以外認めない感じするわ' },
+      { s: 'しおり', t: '和久もそう思ってたと思う' },
+      { s: 'しおり', t: 'でも佐々木と良紀は先に店を出ちゃったの' },
+      { s: 'しおり', t: 'で、慌てて追いかけて良紀を止めようとした瞬間に佐々木が和久を刺したの…' },
+      { s: 'ゆうま', t: 'うわ…まじかよ…' },
+      { s: 'なおき', t: 'その場にいたって事…か' },
+      { s: 'しおり', t: '今まで黙っててごめん' },
+      { s: 'しおり', t: 'どう話せばいいかわからなくて' },
+      { s: 'はると', t: 'いいよ、その後のことを教えて' },
+      { s: 'しおり', t: '和久が刺された瞬間に私に何かを渡して「逃げろ！」って叫んだ' },
+      { s: 'しおり', t: '私は考える間も無くすぐに走ってその場を離れた' },
+      { s: 'しおり', t: '薄情だと思うけど、あの場ではそうするしか無かったと思う' },
+      { s: 'しおり', t: 'しばらく離れて振り向いたら和久が佐々木と揉み合ってた' },
+      { s: 'しおり', t: 'ニュースにあった「男性同士の口論」っていうのがこのことだと思う' },
+      { s: 'しおり', t: '和久が倒れたと思ったら佐々木が良紀を襲って、その後佐々木も倒れた' },
+      { s: 'しおり', t: 'そこまで見てとんでもないことが起きたと思って家まで走って帰ったんだ' },
+      { s: 'ゆうま', t: 'そうだったのか…' },
+      { s: 'しおり', t: 'で、家に着いてから和久が私に渡したものをちゃんと確認したの' }
+    ], () => {
+      showSpotChoices([
+        { label: 'スマホか？', onClick: () => continueFamilyAfterChoice('スマホか？', true) },
+        { label: 'アジか？', onClick: () => continueFamilyAfterChoice('アジか？', false) },
+        { label: '禁后教の本か？', onClick: () => continueFamilyAfterChoice('禁后教の本か？', false) }
+      ]);
+    });
+  }
+
+  function continueFamilyAfterChoice(choiceText, isCorrect) {
+    const reactLines = isCorrect
+      ? [{ s: 'はると', t: choiceText }]
+      : [
+          { s: 'はると', t: choiceText },
+          { s: 'たかみち', t: 'え、なんで今それなんだよ！？' },
+          { s: 'しおり', t: 'もう、そういうのじゃなくて…' }
+        ];
+
+    playVnDialogue([
+      ...reactLines,
+      { s: 'しおり', t: 'そう、良紀のスマホ' },
+      { s: 'はると', t: 'うちに投函したのはしおりだったのか' },
+      { s: 'しおり', t: 'うん、何も言わずにいてごめん' },
+      { s: 'しおり', t: '中身を確認したかったんだけど、私じゃロック解除できなかったから、そういうのが得意そうなはるとに託したんだ' },
+      { s: 'はると', t: 'そういうことだったのか' },
+      { s: 'ゆうま', t: 'さて…色々聞きたい事はあるけどとりあえず「お疲れ様」だな、しおり' },
+      { s: 'なおき', t: 'うんうん、今日は予定ないから落ち着くまでここで話そう' },
+      { s: 'たかみち', t: 'みんなといれば安心だしね！' },
+      { narration: true, t: 'その後夜中まで5人で他愛もない話をした' },
+      { narration: true, t: 'あえて事件のことには触れずに' },
+      { s: 'ゆうま', t: 'さて、そろそろ帰るか' },
+      { s: 'しおり', t: 'うん、元気出てきた、ありがと' },
+      { s: 'たかみち', t: '次からはなんかあったらすぐ言うんだぞ！' },
+      { s: 'なおき', t: 'そうだな、1人で考え込むよりみんなで考えたほうがなんかいい感じだしな！' },
+      { s: 'なおき', t: 'あ、久々にクイズ出そうか？' },
+      { s: 'たかみち', t: 'うわ！出たよ謎クイズ！' },
+      { s: 'たかみち', t: '今日はもういいよ！帰ろうぜ！' },
+      { s: 'はると', t: 'じゃあおつかれ、またね' },
+      { s: 'はると', t: 'あの場ではもうそんな話する雰囲気じゃなかったけど気になることがあるな' },
+      { s: 'はると', t: '忘れないうちに検索しておこう' }
+    ], () => {
+      showSpotButtons([{
+        label: 'ブラウザで「佐々木 憑后会」を検索する ▶',
+        green: true,
+        onClick: () => {
+          closeSpotOverlay();
+          completeTodo('t3');
+          unlockTodo('t4');
+          switchTab('browser');
+          promptSearch({
+            buttonLabel: '佐々木 憑后会',
+            hint: '「佐々木 憑后会」で検索してみよう',
+            match: q => q.includes('佐々木') && q.includes('憑后会'),
+            render: () => {
+              browserContent.innerHTML = `
+                <div class="search-meta-count">約 310 件 （0.14秒）</div>
+                <div class="search-card">
+                  <div class="site-url">hyoko-kai.or.jp › organization</div>
+                  <div class="site-title">公益社団法人 憑后会｜組織図・幹部一覧</div>
+                  <div class="site-body">
+                    公益社団法人 憑后会の組織図および役員・幹部一覧。<br>
+                    <strong>事業推進部 幹部：佐々木</strong>（関連施設・新規プロジェクト・学生インターン受け入れ統括）。<br>
+                    同法人が運営する東村大学病院および大舘クリニックとの連携事業を担当。
+                  </div>
+                </div>
+                <button class="share-to-chat-btn" onclick="afterSasakiSearch()">検索を終える</button>
+              `;
+            }
+          });
+        }
+      }]);
+    });
+  }
+
+  function afterSasakiSearch() {
+    activeSearchTask = null;
+    switchTab('chat');
+    playSequence([
+      { s: 'ha', t: '佐々木か…' },
+      { s: 'ha', t: '確実にこいつが何か握ってるはずだ' },
+      { s: 'ha', t: '明日からまた調べよう' }
+    ], () => {
+      saveGamePoint();
+      showPromptBtn('💾 セーブ完了！翌朝のトークへ進む ▶', () => {
+        startNextMorning();
+      });
+    });
+  }
+
+  function saveGamePoint() {
+    const data = {
+      todos: TODOS,
+      savedAt: new Date().toLocaleString('ja-JP')
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    document.getElementById('loadSaveBtn').style.display = 'inline-block';
+  }
+
+  function loadSavePoint() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.todos)) {
+      data.todos.forEach(s => {
+        const t = TODOS.find(x => x.id === s.id);
+        if (t) { t.done = s.done; t.unlocked = s.unlocked; }
+      });
+    }
+    document.getElementById('titleScreen').classList.add('hidden');
+    addTimeDivider('セーブポイントから再開');
+    startNextMorning();
+  }
+
+  // --- ⑦ 翌朝〜憑后会HP〜「825ト」〜テレビ局〜なおちゃんマン配信 ---
+  function startNextMorning() {
+    setTimeLabel('朝');
+    playSequence([
+      { divider: '翌朝' },
+      { s: 'sh', t: 'おはよー！' },
+      { s: 'sh', t: 'みんな昨日はありがとう！' },
+      { s: 'ta', t: '何かあったらまた集まろう！' },
+      { s: 'yu', t: 'いきなりだけどこれいいか？' },
+      {
+        s: 'yu',
+        t: '昨日みんなも調べた憑后会の組織図、佐々木についてのURLだ',
+        urlCard: {
+          domain: 'hyoko-kai.or.jp',
+          title: '公益社団法人 憑后会｜組織図・幹部一覧（佐々木）',
+          sub: '憑后会の組織図・幹部情報ページ'
+        }
+      },
+      { s: 'ha', t: 'おれもそれ調べてたところなんだ' },
+      { s: 'yu', t: '次に追うのはこの佐々木って男だよな？' },
+      { s: 'sh', t: '和久と良紀を襲った男…' },
+      { s: 'sh', t: '危険じゃない？' },
+      { s: 'sh', t: '憑后会が本当にまともな組織ならこんな男が所属してるわけがないよ' },
+      { s: 'ha', t: '確かにそうだな' },
+      { s: 'ha', t: 'じゃあまずは憑后会について調べるか' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '憑后会',
+        hint: '「憑后会」で検索してみよう',
+        match: q => q.includes('憑后会'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 4,820 件 （0.17秒）</div>
+            <div class="search-card link-card" onclick="openHyokoHomepage()">
+              <div class="site-url">hyoko-kai.or.jp</div>
+              <div class="site-title">公益社団法人 憑后会 公式サイト</div>
+              <div class="site-body">
+                憑后会の歴史・沿革・現在の取り組み・運営施設案内。地域医療と福祉支援を行う公益社団法人です。（タップしてHPを開く）
+              </div>
+            </div>
+            <div class="search-card">
+              <div class="site-url">hyoko-kai.or.jp › history</div>
+              <div class="site-title">憑后会の歴史と現在の取り組み</div>
+              <div class="site-body">
+                長年にわたり医療・福祉事業を展開。東村大学病院や大舘クリニックをはじめとする地域拠点の運営・支援、学生インターン育成を行っています。
+              </div>
+            </div>
+          `;
+        }
+      });
+    });
+  }
+
+  function openHyokoHomepage() {
+    browserHintBar.textContent = '憑后会公式サイト（HP内の検索窓にキーワードを入れてみよう）';
+    browserContent.innerHTML = `
+      <div class="hp-box">
+        <div class="hp-header">
+          <div style="font-size:10px;opacity:0.85;">PUBLIC INTEREST INCORPORATED ASSOCIATION</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">公益社団法人 憑后会 公式サイト</div>
+        </div>
+        <div class="hp-body">
+          <div class="hp-section-h">憑后会の歴史</div>
+          地域社会の健康と福祉を支える目的で設立され、時代に応じた医療支援・地域連携活動を続けてきました。
+          <div class="hp-section-h">現在の取り組み</div>
+          東村大学病院・大舘クリニックの運営支援、健康相談会、地域福祉ネットワークの推進に取り組んでいます。
+          <div style="margin-top:14px;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+            <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">サイト内検索窓</div>
+            <div style="display:flex;gap:6px;">
+              <input id="hpInnerSearch" type="text" placeholder="検索ワードを入力" style="flex:1;padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+              <button onclick="checkHpInnerCode()" style="background:#0f3d6e;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">検索</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    switchTab('chat');
+    playSequence([
+      { s: 'ha', t: '憑后会のホームページに特に変わったところはないな' },
+      { s: 'sh', t: '良紀のスマホのロック解除パスワードで突破できるところとかないかな？' }
+    ], () => {
+      showPromptBtn('🌐 憑后会ホームページに戻って「825ト」を入力する', () => {
+        switchTab('browser');
+      });
+    });
+  }
+
+  function checkHpInnerCode() {
+    const val = (document.getElementById('hpInnerSearch')?.value || '').trim();
+    if (val === '825ト') {
+      completeTodo('t4');
+      unlockTodo('t5');
+      browserContent.innerHTML = `
+        <div class="secret-box">
+          <div style="color:#f87171;font-size:11px;font-weight:800;margin-bottom:6px;">ACCESS GRANTED [コード：825ト]</div>
+          <div style="font-size:15px;font-weight:900;margin-bottom:6px;">極秘プロジェクト資料（内部データ）</div>
+
+          <div class="secret-doc-item">
+            <div class="secret-doc-head">■ 極秘プロジェクト資料：コード 825ト（裏事業推進計画）</div>
+            <div>責任者：事業推進部 幹部・佐々木<br>
+            目的：表の医療・福祉事業と並行した、精神依存型コミュニティ（仮称：禁后教）の立ち上げと信者・お布施資金循環スキームの構築。</div>
+          </div>
+
+          <div class="secret-doc-item">
+            <div class="secret-doc-head">■ 対象者ファイル：古澤 良紀（学生インターン生）</div>
+            <div>当法人関連施設に学生インターンとして勤務していた一般大学生。心理適性評価のうえ段階的に洗脳・誘導を実施し、「禁后教の教祖・古澤良紀」として広告塔に起用（『御憑様』のお札頒布も裏事業資金で運用）。</div>
+          </div>
+
+          <div class="secret-doc-item">
+            <div class="secret-doc-head">■ 緊急インシデント対応記録（三崎商店街事案）</div>
+            <div>事案処理方針：「対象（良紀）および関係者（兄・和久）の排除、ならびに兄弟間トラブルの末の通り魔事件への偽装工作」。<br>
+            事後対応：和久の抵抗により佐々木幹部も負傷。佐々木幹部および対象（良紀）は法人傘下<strong>「大舘クリニック」特別隔離病棟</strong>にて極秘収容し、警察へは「良紀の単独犯行」とする虚偽報告を提出済み。</div>
+          </div>
+
+          <button class="share-to-chat-btn" onclick="after825SecretFound()">トークへ戻ってしおりに伝える</button>
+        </div>
+      `;
+    } else {
+      alert('該当する項目は見つかりませんでした。');
+    }
+  }
+
+  function after825SecretFound() {
+    activeSearchTask = null;
+    switchTab('chat');
+    playSequence([
+      { s: 'ha', t: 'しおり！できたぞ！' },
+      { s: 'ha', t: '憑后会のホームページで「825ト」と入れてみてくれ！' },
+      { s: 'yu', t: 'うわ、なんだこれ！' },
+      { s: 'ta', t: 'マジで真相に辿り着いちゃったじゃん…！' },
+      { s: 'na', t: 'これ大企業の裏の顔ってやつだよね！？' },
+      { s: 'sh', t: '良紀、インターン先で洗脳されて利用されてただけだったんだ…' },
+      { s: 'ha', t: 'このあとどうする？' },
+      { s: 'ha', t: '俺は大手メディアにリークして真相を報道してもらいたい' },
+      { s: 'sh', t: '私も！' },
+      { s: 'yu', t: 'それが一番いい気がする' },
+      { s: 'ta', t: 'その展開アツい！' },
+      { s: 'ha', t: 'そうと決まれば証拠を持ってテレビ局に行こう！' }
+    ], () => {
+      setMapPins(['tv'], 'テレビ局', 'マップからテレビ局へ移動しよう', 'tv');
+      showPromptBtn('🗺️ マップを開いてテレビ局へ移動する', () => switchTab('map'));
+    });
+  }
+
+  // --- ⑧ テレビ局（1セリフずつのタップ進行） ---
+  function startTvStationScene() {
+    setSpotBg('テレビ局 受付', 'tv_station.jpg', 'bg-day');
+    playVnDialogue([
+      { s: 'はると', t: 'すいません、東村大学病院や憑后会の件について暴露しに来たんですけど' },
+      { s: '受付', t: 'アポイントはございますか？' },
+      { s: 'はると', t: 'あ、いえ、ないです…' },
+      { s: '受付', t: 'かしこまりました、少々お待ちください' },
+      { s: 'テレビ局の社員', t: 'こんにちは' },
+      { s: 'はると', t: 'こんにちは！先日起きた通り魔事件の真相を掴んだので報道してもらいたくて証拠を持って来ました！' },
+      { s: 'テレビ局の社員', t: 'あー、憑后会さんのところでしょー' },
+      { s: 'テレビ局の社員', t: 'そこのスキャンダルは扱ってくれるところないと思うなー' },
+      { s: 'テレビ局の社員', t: 'うちの株主でもあるし、他のメディアも大体憑后会さん関連が関わってるからさー' },
+      { s: 'テレビ局の社員', t: '申し訳ないんだけど、聞かなかったことにさせて' },
+      { s: 'テレビ局の社員', t: 'そこ以外の話だったら聞くからさ〜' },
+      { s: 'はると', t: '…' }
+    ], () => {
+      showSpotButtons([{
+        label: 'トークへ戻る ▶',
+        green: true,
+        onClick: () => {
+          closeSpotOverlay();
+          switchTab('chat');
+          afterTvScene();
+        }
+      }]);
+    });
+  }
+
+  function afterTvScene() {
+    playSequence([
+      { s: 'ha', t: 'ダメだった…' },
+      { s: 'yu', t: 'え、なんで？' },
+      { s: 'ha', t: '憑后会は大体のメディアと関わってるから扱えないらしい' },
+      { s: 'sh', t: 'そんな…' },
+      { s: 'ta', t: 'せっかく真相を暴いたのに…！' },
+      { s: 'na', t: 'みんなちょっといいか？' },
+      { s: 'na', t: 'これみてくれ' },
+      {
+        s: 'na',
+        t: '',
+        urlCard: {
+          domain: 'live.nicovideo.example',
+          title: '【緊急生放送】憑后会の真相！三崎商店街通り魔事件の隠蔽を全暴露する！',
+          sub: '放送者：なおちゃんマン（タップして視聴）',
+          isLive: true,
+          onClick: () => openNicoLive()
+        }
+      }
+    ], () => {
+      showPromptBtn('📺 なおきのURLを開いて配信を見る', () => openNicoLive(), true);
+    });
+  }
+
+  // --- ⑨ ニコ生風配信画面（憑后会の真相暴露） ---
+  const LIVE_PHASES = [
+    {
+      viewers: '来場者 2,480人 / コメ 690',
+      elapsed: '00:02:15',
+      speech: '「よし、みんな集まったな！今日はテレビ局すら株主の圧力で報道できない『憑后会の真相』と、三崎商店街通り魔事件の完全な裏側をここで全部暴露する！」',
+      ticker: '💬 視聴者：テレビが報道できないやつ！？ / 憑后会って大病院の法人だろ！？',
+      burst: ['憑后会の真相きた！！', 'なにそれヤバそう', '88888888', '録画したわ', '拡散するぞ']
+    },
+    {
+      viewers: '来場者 14,920人 / コメ 5,310',
+      elapsed: '00:06:48',
+      speech: '「表向きはクリーンな公益社団法人の憑后会だが、幹部の佐々木が裏で『禁后教』という新興宗教ビジネスを画策！学生インターンに来ていた普通の大学生・古澤良紀さんを洗脳して教祖に祭り上げていた内部データ『825ト』がこれだ！」',
+      ticker: '💬 視聴者：画面に内部資料映ってる！！ / 学生インターンを洗脳ってエグすぎだろ…',
+      burst: ['ガチの内部資料じゃねえか！！', '禁后教の黒幕が憑后会！？', 'これ歴史的大スクープだろ', 'スクショ祭りきた']
+    },
+    {
+      viewers: '来場者 48,700人 / コメ 24,800',
+      elapsed: '00:12:30',
+      speech: '「さらに真犯人は良紀さんじゃない！止めに入った兄の和久さんを佐々木が刺し、兄弟喧嘩の通り魔事件に偽装して闇に葬ろうとしたんだ！今も大舘クリニックの特別隔離病棟で口封じの極秘収容が行われている――この証拠は全部ネットに放流したから拡散頼む！！」',
+      ticker: '💬 視聴者：トレンド1位きたあああ！！ / 大舘クリニックに突撃する奴出てきたぞ！',
+      burst: ['トレンド1位達成！！', '警察とマスコミ終わったな', 'なおちゃんマン伝説回', '完全勝利88888888']
+    }
+  ];
+
+  function openNicoLive() {
+    liveStep = 0;
+    document.getElementById('liveStreamOverlay').classList.add('active');
+    renderLivePhase(0);
+    clearInterval(danmakuInterval);
+    const pool = ['88888888', '憑后会の真相', '拡散希望', '証拠ガチすぎる', '大舘クリニック隔離病棟！？', 'トレンド1位'];
+    danmakuInterval = setInterval(() => {
+      spawnDanmaku(pool[Math.floor(Math.random() * pool.length)]);
+    }, 850);
+  }
+
+  function renderLivePhase(idx) {
+    const p = LIVE_PHASES[idx];
+    document.getElementById('liveViewerCount').textContent = p.viewers;
+    document.getElementById('liveElapsed').textContent = p.elapsed;
+    document.getElementById('liveSpeechText').textContent = p.speech;
+    document.getElementById('nicoCommentTicker').textContent = p.ticker;
+    p.burst.forEach((m, i) => setTimeout(() => spawnDanmaku(m, i % 2 === 0 ? 'yellow' : 'cyan'), i * 320));
+    const btn = document.getElementById('liveNextBtn');
+    btn.textContent = idx < LIVE_PHASES.length - 1 ? '暴露を進める ▶' : '暴露完了・トークに戻る ▶';
+  }
+
+  function spawnDanmaku(text, colorClass = '') {
+    const layer = document.getElementById('danmakuLayer');
+    const el = document.createElement('div');
+    el.className = 'danmaku-msg' + (colorClass ? ' ' + colorClass : '');
+    el.textContent = text;
+    el.style.top = (10 + Math.floor(Math.random() * 72)) + '%';
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 4700);
+  }
+
+  function advanceLiveStream() {
+    if (liveStep < LIVE_PHASES.length - 1) {
+      liveStep++;
+      renderLivePhase(liveStep);
+    } else {
+      clearInterval(danmakuInterval);
+      document.getElementById('liveStreamOverlay').classList.remove('active');
+      completeTodo('t5');
+      afterNicoLiveReturnChat();
+    }
+  }
+
+  function afterNicoLiveReturnChat() {
+    playSequence([
+      { s: 'ha', t: 'なおきおまえ…！' },
+      { s: 'yu', t: '趣味ってこのことだったのか！' },
+      { s: 'ta', t: 'なんだったんだ今の…笑' },
+      { s: 'sh', t: 'すごい勢いだったね…' },
+      { s: 'na', t: 'いやー、最近チャンネル伸びてきてたからさ！この件、絶対世に出すべきだと思って！' },
+      { s: 'yu', t: '同接ヤバかったぞ、トレンド1位になってたな' },
+      { s: 'sh', t: '……良紀のことも、ちゃんと再調査されるといいね。みんな本当にありがとう' },
+      { s: 'ha', t: 'しおりが話してくれたおかげだ' },
+      { s: 'ta', t: 'おれのアジも役立ったな！' },
+      { s: 'yu', t: 'ただ買わされただけだろw' },
+      { s: 'na', t: '落ち着いたらまたファミレスでも行こうぜ！' },
+      { s: 'ha', t: 'そうだな。次は事件の話なしでな' }
+    ], () => {
+      showPromptBtn('第3章 完 ▶', () => {
+        document.getElementById('endingScreen').classList.remove('hidden');
+      });
+    });
+  }
+
+  // ==========================================
+  // 第3章 開始
+  // ==========================================
+  function startChapter3() {
+    document.getElementById('titleScreen').classList.add('hidden');
+    unlockTodo('t1');
+    unlockTodo('t2');
+
+    playSequence([
+      { divider: '第3章' },
+      { s: 'ha', t: 'みんなおはよう' },
+      { s: 'ha', t: 'スマホを色々いじってみたら持ち主がわかった' },
+      { s: 'ha', t: '古澤良紀のスマホだった' },
+      { s: 'yu', t: '良紀の！？' },
+      { s: 'ta', t: 'なんで良紀のスマホがはるとの家に？' },
+      { s: 'ha', t: '誰が、なんのために入れたのかはわからない' },
+      { s: 'ha', t: 'でも、スマホの中に気になる名前があった' },
+      { s: 'ha', t: '憑后会という団体だ' },
+      { s: 'ta', t: '憑后会…？' },
+      { s: 'yu', t: 'なんとなく嫌な予感がする字面だな' },
+      { s: 'na', t: 'それ、東村大学病院を運営してる所じゃないか？' },
+      { s: 'ha', t: 'ちょっと調べてみるか' }
+    ], () => {
+      promptSearch({
+        buttonLabel: '憑后会',
+        hint: '「憑后会」で検索してみよう',
+        match: q => q.includes('憑后会'),
+        render: () => {
+          browserContent.innerHTML = `
+            <div class="search-meta-count">約 4,820 件 （0.18秒）</div>
+            <div class="search-card">
+              <div class="site-url">hyoko-kai.or.jp</div>
+              <div class="site-title">公益社団法人 憑后会｜東村大学病院・大舘クリニック運営</div>
+              <div class="site-body">
+                公益社団法人 憑后会は、医療・福祉事業を展開する公益社団法人であり、<strong>東村大学病院</strong>や<strong>大舘クリニック</strong>などを運営しています。
+              </div>
+            </div>
+            <button class="share-to-chat-btn" onclick="completeFirstHyokoSearch()">リンクをコピーしてトークへ戻る</button>
+          `;
+        }
+      });
+    });
+  }
+
+  function completeFirstHyokoSearch() {
+    activeSearchTask = null;
+    switchTab('chat');
+    appendMessage('ha', '大舘クリニックも運営してるみたい', {
+      urlCard: {
+        domain: 'hyoko-kai.or.jp',
+        title: '公益社団法人 憑后会｜東村大学病院・大舘クリニック運営',
+        sub: '東村大学病院や大舘クリニックなどを運営する公益社団法人'
+      }
+    });
+
+    playSequence([
+      { s: 'yu', t: '大舘クリニックか…' },
+      { s: 'na', t: '良紀と憑后会が繋がってて、憑后会は東村大学病院と大舘クリニックの運営元' },
+      { s: 'ta', t: 'もしかしてこれ隠された真実があるんじゃない…？' },
+      { s: 'sh', t: 'また…' },
+      { s: 'ha', t: 'これ以上はここで話しててもラチがあかないから大舘クリニックに行ってみる事にする' },
+      { s: 'na', t: '実際にいくの！？' },
+      { s: 'yu', t: 'おい、はると、気をつけろよ' }
+    ], () => {
+      setMapPins(['clinic'], '大舘クリニック', 'マップを開いて大舘クリニックをタップしよう', 'clinic');
+      showPromptBtn('🗺️ マップを開いて大舘クリニックへ向かう', () => switchTab('map'));
+    });
+  }
+
+  if (localStorage.getItem(SAVE_KEY)) {
+    document.getElementById('loadSaveBtn').style.display = 'inline-block';
+  }
+  renderTodo();
+</script>
+</body>
+</html>
