@@ -2404,7 +2404,7 @@
     startNextMorning();
   }
 
-  // --- ⑦ 翌朝〜憑后会HP〜「825ト」〜テレビ局〜なおちゃんマン配信 ---
+  // --- ⑦ 翌朝〜憑后会HP〜「825ビ」〜テレビ局〜なおちゃんマン配信 ---
   function startNextMorning() {
     setTimeLabel('朝');
     playSequence([
@@ -2485,7 +2485,7 @@
       { s: 'ha', t: '憑后会のホームページに特に変わったところはないな' },
       { s: 'sh', t: '良紀のスマホのロック解除パスワードで突破できるところとかないかな？' }
     ], () => {
-      showPromptBtn('🌐 憑后会ホームページに戻って「825ト」を入力する', () => {
+      showPromptBtn('🌐 憑后会ホームページに戻って「825ビ」を入力する', () => {
         switchTab('browser');
       });
     });
@@ -2493,16 +2493,16 @@
 
   function checkHpInnerCode() {
     const val = (document.getElementById('hpInnerSearch')?.value || '').trim();
-    if (val === '825ト') {
+    if (val === '825ビ') {
       completeTodo('t4');
       unlockTodo('t5');
       browserContent.innerHTML = `
         <div class="secret-box">
-          <div style="color:#f87171;font-size:11px;font-weight:800;margin-bottom:6px;">ACCESS GRANTED [コード：825ト]</div>
+          <div style="color:#f87171;font-size:11px;font-weight:800;margin-bottom:6px;">ACCESS GRANTED [コード：825ビ]</div>
           <div style="font-size:15px;font-weight:900;margin-bottom:6px;">極秘プロジェクト資料（内部データ）</div>
 
           <div class="secret-doc-item">
-            <div class="secret-doc-head">■ 極秘プロジェクト資料：コード 825ト（裏事業推進計画）</div>
+            <div class="secret-doc-head">■ 極秘プロジェクト資料：コード 825ビ（裏事業推進計画）</div>
             <div>責任者：事業推進部 幹部・佐々木<br>
             目的：表の医療・福祉事業と並行した、精神依存型コミュニティ（仮称：禁后教）の立ち上げと信者・お布施資金循環スキームの構築。</div>
           </div>
@@ -2531,7 +2531,7 @@
     switchTab('chat');
     playSequence([
       { s: 'ha', t: 'しおり！できたぞ！' },
-      { s: 'ha', t: '憑后会のホームページで「825ト」と入れてみてくれ！' },
+      { s: 'ha', t: '憑后会のホームページで「825ビ」と入れてみてくれ！' },
       { s: 'yu', t: 'うわ、なんだこれ！' },
       { s: 'ta', t: 'マジで真相に辿り着いちゃったじゃん…！' },
       { s: 'na', t: 'これ大企業の裏の顔ってやつだよね！？' },
@@ -2614,7 +2614,7 @@
     {
       viewers: '来場者 14,920人 / コメ 5,310',
       elapsed: '00:06:48',
-      speech: '「表向きはクリーンな公益社団法人の憑后会だが、幹部の佐々木が裏で『禁后教』という新興宗教ビジネスを画策！学生インターンに来ていた普通の大学生・古澤良紀さんを洗脳して教祖に祭り上げていた内部データ『825ト』がこれだ！」',
+      speech: '「表向きはクリーンな公益社団法人の憑后会だが、幹部の佐々木が裏で『禁后教』という新興宗教ビジネスを画策！学生インターンに来ていた普通の大学生・古澤良紀さんを洗脳して教祖に祭り上げていた内部データ『825ビ』がこれだ！」',
       ticker: '💬 視聴者：画面に内部資料映ってる！！ / 学生インターンを洗脳ってエグすぎだろ…',
       burst: ['ガチの内部資料じゃねえか！！', '禁后教の黒幕が憑后会！？', 'これ歴史的大スクープだろ', 'スクショ祭りきた']
     },
